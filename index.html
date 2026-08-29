@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#C3002F" />
+  <title>Nissan Factory English | A2 Part 1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nissan: {
+              red: '#C3002F',
+              dark: '#1F1F1F',
+              steel: '#59636E',
+              mist: '#F3F4F6'
+            }
+          },
+          boxShadow: {
+            industrial: '0 14px 40px rgba(31,31,31,.10)',
+            lift: '0 10px 25px rgba(195,0,47,.18)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root{--red:#C3002F;--dark:#1F1F1F;--green:#147D42}
+    html{scroll-behavior:smooth}
+    body{
+      background:
+        linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.95)),
+        repeating-linear-gradient(135deg,#e5e7eb 0,#e5e7eb 2px,transparent 2px,transparent 12px);
+      color:var(--dark);
+    }
+    .industrial-grid{
+      background-image:
+        linear-gradient(to right,rgba(255,255,255,.04) 1px,transparent 1px),
+        linear-gradient(to bottom,rgba(255,255,255,.04) 1px,transparent 1px);
+      background-size:24px 24px;
+    }
+    .tab-active{color:white;background:#C3002F;border-color:#C3002F;box-shadow:0 8px 22px rgba(195,0,47,.22)}
+    .module-panel{display:none}
+    .module-panel.active{display:block;animation:panelIn .25s ease}
+    @keyframes panelIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+    .card-flip{perspective:1200px;cursor:pointer}
+    .card-inner{position:relative;min-height:180px;transform-style:preserve-3d;transition:transform .5s ease}
+    .card-flip.flipped .card-inner{transform:rotateY(180deg)}
+    .card-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:1rem}
+    .card-back{transform:rotateY(180deg)}
+    .match-selected{outline:3px solid #C3002F;outline-offset:2px;background:#fff1f3!important}
+    .match-done{opacity:.58;pointer-events:none;background:#ecfdf5!important;border-color:#86efac!important}
+    .option.correct{background:#ecfdf5;border-color:#22c55e;color:#14532d}
+    .option.incorrect{background:#fff1f2;border-color:#f43f5e;color:#881337}
+    .word-chip{user-select:none;transition:.15s}
+    .word-chip:hover{transform:translateY(-1px)}
+    .word-chip.used{opacity:.35;pointer-events:none}
+    .answer-chip{cursor:pointer}
+    .dialogue-line{transition:.15s}
+    .dialogue-line:hover{transform:translateY(-1px)}
+    .dialogue-line.used{opacity:.35;pointer-events:none}
+    .recording-dot{width:12px;height:12px;border-radius:999px;background:#ef4444;display:inline-block;animation:recordPulse 1s infinite}
+    @keyframes recordPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+    .meter-bar{transition:width .25s ease}
+    .shake{animation:shake .3s linear}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+    .pop{animation:pop .3s ease}
+    @keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+    .confetti-piece{position:fixed;z-index:9999;top:-20px;width:9px;height:14px;pointer-events:none;animation:fall linear forwards}
+    @keyframes fall{to{transform:translate3d(var(--drift),105vh,0) rotate(760deg);opacity:.9}}
+    .focus-ring:focus-visible{outline:3px solid rgba(195,0,47,.32);outline-offset:3px}
+    .sr-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    #appShell{display:block}
+    #loginScreen{display:none}
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+  <div id="liveStatus" class="sr-status" aria-live="polite"></div>
+
+  <!-- SIGN IN -->
+  <section id="loginScreen" class="grid place-items-center px-4 py-8 bg-nissan-dark industrial-grid">
+    <div class="w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden">
+      <div class="bg-nissan-red text-white px-6 sm:px-8 py-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full border-[3px] border-white grid place-items-center font-black text-xl">N</div>
+          <div>
+            <p class="font-black text-xl">Factory English</p>
+            <p class="text-sm text-red-100">Part 1 · A2 Level</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-6 sm:p-8">
+        <p class="text-xs uppercase tracking-[.18em] text-nissan-red font-black">Welcome</p>
+        <h1 class="text-3xl font-black mt-1">Sign in to start</h1>
+        <p class="text-gray-600 mt-2">Write your complete name. Then choose your group.</p>
+
+        <form id="loginForm" class="mt-6 space-y-5">
+          <div>
+            <label for="fullName" class="block text-sm font-black mb-2">Complete name</label>
+            <input id="fullName" autocomplete="name" class="focus-ring w-full rounded-xl border-2 border-gray-300 px-4 py-3 outline-none focus:border-nissan-red" placeholder="Example: Ana Torres" required />
+            <p id="nameError" class="hidden mt-2 text-sm font-bold text-red-700">Please write your first name and last name.</p>
+          </div>
+
+          <fieldset>
+            <legend class="text-sm font-black mb-2">Choose your group</legend>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input class="peer sr-only" type="radio" name="group" value="C" required />
+                <span class="block text-center rounded-xl border-2 border-gray-300 px-4 py-4 font-black peer-checked:border-nissan-red peer-checked:bg-red-50 peer-checked:text-nissan-red">Group C</span>
+              </label>
+              <label class="cursor-pointer">
+                <input class="peer sr-only" type="radio" name="group" value="D" required />
+                <span class="block text-center rounded-xl border-2 border-gray-300 px-4 py-4 font-black peer-checked:border-nissan-red peer-checked:bg-red-50 peer-checked:text-nissan-red">Group D</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button class="focus-ring w-full rounded-xl bg-nissan-red text-white py-3.5 font-black hover:brightness-95">Start lesson →</button>
+        </form>
+
+        <p class="text-xs text-gray-500 mt-5">Your name and group stay only in this browser.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <div id="appShell">
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center gap-3">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full border-[3px] border-nissan-red grid place-items-center font-black text-nissan-red">N</div>
+            <div>
+              <p class="font-black leading-none">Factory English</p>
+              <p class="text-xs text-gray-500 mt-1">A2 English · Part 1</p>
+            </div>
+          </div>
+          
+        </div>
+
+        <nav class="flex-1 lg:ml-8 overflow-x-auto" aria-label="Learning modules">
+          <div class="flex gap-2 min-w-max">
+            <button class="tab-btn tab-active focus-ring rounded-full border px-4 py-2 text-sm font-bold" data-tab="module1">1. Words</button>
+            <button class="tab-btn focus-ring rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-bold" data-tab="module2">2. Grammar</button>
+            <button class="tab-btn focus-ring rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-bold" data-tab="module3">3. Conversation</button>
+            <button class="tab-btn focus-ring rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-bold" data-tab="module4">4. Quiz</button>
+          </div>
+        </nav>
+
+        <div class="hidden lg:flex items-center gap-4">
+          <div class="min-w-[190px]">
+            <div class="flex justify-between text-xs font-bold mb-1"><span>Lesson progress</span><span id="progressPct">0%</span></div>
+            <div class="h-2 rounded-full bg-gray-200 overflow-hidden"><div id="globalProgress" class="h-full bg-nissan-red transition-all duration-500" style="width:0%"></div></div>
+          </div>
+          
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <section class="mb-6 rounded-3xl overflow-hidden bg-nissan-dark text-white shadow-industrial industrial-grid">
+        <div class="p-6 sm:p-8 grid lg:grid-cols-[1.4fr_.6fr] gap-6 items-center">
+          <div>
+            <span class="inline-flex rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs uppercase tracking-[.16em] font-bold">A2 English · Factory floor</span>
+            <h2 class="mt-4 text-3xl sm:text-4xl font-black tracking-tight">Ask for things in clear, polite English.</h2>
+            <p class="mt-3 text-gray-300 max-w-2xl">Learn useful factory words. Practice polite requests. Then take a 10-question quiz.</p>
+          </div>
+          <div class="bg-white/10 border border-white/10 rounded-2xl p-5">
+            <p class="text-xs uppercase tracking-widest text-gray-400 font-bold">Final quiz</p>
+            <p class="text-3xl font-black mt-1">10 questions</p>
+            <p class="text-sm text-gray-300 mt-1">Each question = 10%</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 1 -->
+      <section id="module1" class="module-panel active">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+          <div>
+            <p class="text-nissan-red uppercase tracking-[.18em] text-xs font-black">Warm-up · 15 min</p>
+            <h2 class="text-2xl sm:text-3xl font-black mt-1">Module 1 · Factory Words</h2>
+            <p class="text-gray-600 mt-2">Tap each card. Read the word and the example.</p>
+          </div>
+          <div class="rounded-xl bg-white border px-4 py-3 shadow-sm text-sm">
+            <span class="text-gray-500">Match:</span> <strong><span id="matchScore">0</span>/6</strong>
+          </div>
+        </div>
+
+        <div id="flashcards" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8"></div>
+
+        <div class="bg-white border border-gray-200 rounded-3xl shadow-industrial p-5 sm:p-7">
+          <div class="flex flex-col sm:flex-row justify-between gap-3 sm:items-center">
+            <div>
+              <h3 class="text-xl font-black">Match the words</h3>
+              <p class="text-sm text-gray-600 mt-1">Tap a word. Then tap its meaning.</p>
+            </div>
+            <button id="resetMatch" class="focus-ring rounded-xl border border-gray-300 px-4 py-2 font-bold text-sm hover:bg-gray-50">Start again</button>
+          </div>
+          <div class="mt-5 grid lg:grid-cols-2 gap-5">
+            <div>
+              <p class="text-xs font-black uppercase tracking-wider text-gray-500 mb-2">Words</p>
+              <div id="matchTerms" class="space-y-2"></div>
+            </div>
+            <div>
+              <p class="text-xs font-black uppercase tracking-wider text-gray-500 mb-2">Meanings</p>
+              <div id="matchDefs" class="space-y-2"></div>
+            </div>
+          </div>
+          <div id="matchFeedback" class="mt-4 min-h-8 text-sm font-bold" aria-live="polite"></div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button data-go="module2" class="go-btn focus-ring bg-nissan-red text-white rounded-xl px-5 py-3 font-black hover:brightness-95">Go to Grammar →</button>
+        </div>
+      </section>
+
+      <!-- MODULE 2 -->
+      <section id="module2" class="module-panel">
+        <div class="mb-5">
+          <p class="text-nissan-red uppercase tracking-[.18em] text-xs font-black">Language practice</p>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1">Module 2 · Polite Requests</h2>
+          <p class="text-gray-600 mt-2">Use polite words when you ask for things at work.</p>
+        </div>
+
+        <div class="grid xl:grid-cols-2 gap-5">
+          <article class="bg-nissan-dark text-white rounded-3xl p-6 sm:p-7 shadow-industrial">
+            <p class="text-xs uppercase tracking-widest text-gray-400 font-bold">Useful sentences</p>
+            <h3 class="text-xl font-black mt-1">Ask politely</h3>
+            <div class="mt-5 space-y-3">
+              <div class="rounded-2xl bg-white/10 border border-white/10 p-4"><strong>Could you please give me...?</strong><p class="text-sm text-gray-300 mt-1">Example: Could you please give me a few screws?</p></div>
+              <div class="rounded-2xl bg-white/10 border border-white/10 p-4"><strong>Do you have any...?</strong><p class="text-sm text-gray-300 mt-1">Example: Do you have any gloves?</p></div>
+              <div class="rounded-2xl bg-white/10 border border-white/10 p-4"><strong>Can I have a little...?</strong><p class="text-sm text-gray-300 mt-1">Example: Can I have a little oil?</p></div>
+            </div>
+          </article>
+
+          <article class="bg-white border border-gray-200 rounded-3xl p-6 sm:p-7 shadow-industrial">
+            <p class="text-xs uppercase tracking-widest text-gray-500 font-bold">Words for amount</p>
+            <h3 class="text-xl font-black mt-1">Countable and uncountable</h3>
+            <div class="mt-5 grid sm:grid-cols-2 gap-4">
+              <div class="rounded-2xl border border-gray-200 p-4">
+                <p class="font-black text-nissan-red">YOU CAN COUNT THEM</p>
+                <p class="text-xs text-gray-500 mt-1">screws, gloves, tools, parts</p>
+                <div class="mt-3 space-y-2 text-sm">
+                  <p><strong>some / any</strong> → some tools, any gloves</p>
+                  <p><strong>a few</strong> → a few screws</p>
+                  <p><strong>too many</strong> → too many parts</p>
+                </div>
+              </div>
+              <div class="rounded-2xl border border-gray-200 p-4">
+                <p class="font-black text-nissan-red">YOU CANNOT COUNT THEM ONE BY ONE</p>
+                <p class="text-xs text-gray-500 mt-1">oil, paint, water</p>
+                <div class="mt-3 space-y-2 text-sm">
+                  <p><strong>some / any</strong> → some oil, any paint</p>
+                  <p><strong>a little</strong> → a little oil</p>
+                  <p><strong>too much</strong> → too much paint</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="mt-6 bg-white border border-gray-200 rounded-3xl shadow-industrial p-5 sm:p-7">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <p class="text-xs uppercase tracking-widest text-nissan-red font-black">Practice</p>
+              <h3 class="text-xl font-black">Quick Check</h3>
+            </div>
+            <div class="text-sm font-bold"><span id="practicePosition">1</span>/10</div>
+          </div>
+          <div id="practiceBox" class="mt-5"></div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button data-go="module3" class="go-btn focus-ring bg-nissan-red text-white rounded-xl px-5 py-3 font-black hover:brightness-95">Go to Conversation →</button>
+        </div>
+      </section>
+
+
+      <!-- MODULE 3 CONVERSATION -->
+      <section id="module3" class="module-panel">
+        <div class="mb-5">
+          <p class="text-nissan-red uppercase tracking-[.18em] text-xs font-black">Speaking practice</p>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1">Module 3 · Conversation Practice</h2>
+          <p class="text-gray-600 mt-2">First, put the conversation in order. Then practice with a partner. Finally, record your conversation and get automated feedback.</p>
+        </div>
+
+        <div class="grid xl:grid-cols-[1.1fr_.9fr] gap-6">
+          <article class="bg-white border border-gray-200 rounded-3xl shadow-industrial p-5 sm:p-7">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <p class="text-xs uppercase tracking-widest text-nissan-red font-black">Step 1</p>
+                <h3 class="text-xl font-black mt-1">Put the conversation in order</h3>
+                <p class="text-sm text-gray-600 mt-1">Tap the lines from first to last.</p>
+              </div>
+              <button id="resetDialogue" class="focus-ring rounded-xl border border-gray-300 px-4 py-2 text-sm font-bold hover:bg-gray-50">Start again</button>
+            </div>
+
+            <div id="dialogueAnswer" class="mt-5 min-h-[150px] rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 p-3 space-y-2">
+              <p id="dialogueEmpty" class="text-sm text-gray-400">Your conversation will be here.</p>
+            </div>
+
+            <div class="mt-5">
+              <p class="text-xs uppercase tracking-widest text-gray-500 font-black mb-2">Conversation lines</p>
+              <div id="dialogueBank" class="grid gap-2"></div>
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-3">
+              <button id="clearDialogue" class="focus-ring rounded-xl border border-gray-300 px-4 py-2.5 font-bold">Clear</button>
+              <button id="checkDialogue" class="focus-ring rounded-xl bg-nissan-red text-white px-5 py-2.5 font-black">Check order</button>
+            </div>
+            <div id="dialogueFeedback" class="mt-4 min-h-10" aria-live="polite"></div>
+          </article>
+
+          <article id="step2Practice" class="hidden bg-nissan-dark text-white rounded-3xl shadow-industrial p-5 sm:p-7">
+            <p class="text-xs uppercase tracking-widest text-red-300 font-black">Step 2</p>
+            <h3 class="text-xl font-black mt-1">Practice with a partner</h3>
+            <p class="text-sm text-gray-300 mt-2">Student A is the worker. Student B has the supplies. Change roles and practice again.</p>
+
+            <div class="mt-5 space-y-2 text-sm" id="practiceDialogue">
+              <div class="rounded-xl bg-white/10 border border-white/10 p-3"><strong class="text-red-300">A:</strong> Excuse me. Do you have any screws?</div>
+              <div class="rounded-xl bg-white/10 border border-white/10 p-3"><strong class="text-red-300">B:</strong> Yes, I do. How many do you need?</div>
+              <div class="rounded-xl bg-white/10 border border-white/10 p-3"><strong class="text-red-300">A:</strong> Could you please give me a few screws?</div>
+              <div class="rounded-xl bg-white/10 border border-white/10 p-3"><strong class="text-red-300">B:</strong> Sure. Here are five screws.</div>
+              <div class="rounded-xl bg-white/10 border border-white/10 p-3"><strong class="text-red-300">A:</strong> Thank you. Do you have any safety gloves too?</div>
+              <div class="rounded-xl bg-white/10 border border-white/10 p-3"><strong class="text-red-300">B:</strong> Yes. Here is a pair.</div>
+              <div class="rounded-xl bg-white/10 border border-white/10 p-3"><strong class="text-red-300">A:</strong> Great. Thank you for your help.</div>
+              <div class="rounded-xl bg-white/10 border border-white/10 p-3"><strong class="text-red-300">B:</strong> You're welcome.</div>
+            </div>
+
+            <div class="mt-5 rounded-2xl bg-white/10 border border-white/10 p-4">
+              <p class="font-black">Speaking tips</p>
+              <ul class="mt-2 text-sm text-gray-300 space-y-1">
+                <li>• Speak clearly. Do not speak too fast.</li>
+                <li>• Stress important words: <strong class="text-white">screws, few, gloves, help</strong>.</li>
+                <li>• Make your voice friendly when you ask.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <article class="mt-6 bg-white border border-gray-200 rounded-3xl shadow-industrial p-5 sm:p-7">
+          <div class="grid lg:grid-cols-[.8fr_1.2fr] gap-6">
+            <div>
+              <p class="text-xs uppercase tracking-widest text-nissan-red font-black">Step 3</p>
+              <h3 class="text-xl font-black mt-1">Record your conversation</h3>
+              <p class="text-sm text-gray-600 mt-2">Use one microphone for both students. Speak the full conversation.</p>
+
+              <div id="recordSupportNote" class="mt-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900">
+                Chrome or Edge is recommended. Allow microphone access. Automated speech feedback depends on browser speech recognition.
+              </div>
+
+              <div class="mt-5 flex flex-wrap gap-3">
+                <button id="startRecording" class="focus-ring rounded-xl bg-nissan-red text-white px-5 py-3 font-black">● Start recording</button>
+                <button id="stopRecording" disabled class="focus-ring rounded-xl bg-nissan-dark text-white px-5 py-3 font-black disabled:opacity-40">■ Stop</button>
+              </div>
+
+              <div id="recordingStatus" class="mt-4 min-h-8 text-sm font-bold text-gray-600">Not recording.</div>
+              <div class="mt-3 h-3 rounded-full bg-gray-200 overflow-hidden">
+                <div id="voiceMeter" class="meter-bar h-full bg-nissan-red" style="width:0%"></div>
+              </div>
+
+              <audio id="audioPlayback" controls class="hidden mt-5 w-full"></audio>
+              <a id="downloadAudio" class="hidden mt-3 inline-block text-sm font-black text-nissan-red underline" download="conversation-practice.webm">Download recording</a>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs uppercase tracking-widest text-gray-500 font-black">Automated feedback</p>
+                  <h3 class="text-xl font-black mt-1">Pronunciation & flow</h3>
+                </div>
+                <span id="feedbackBadge" class="rounded-full bg-gray-100 px-3 py-1 text-xs font-black text-gray-500">No recording yet</span>
+              </div>
+
+              <div id="speechTranscriptBox" class="mt-4 rounded-2xl bg-gray-50 border border-gray-200 p-4">
+                <p class="text-xs uppercase tracking-widest text-gray-500 font-black">What the browser heard</p>
+                <p id="speechTranscript" class="mt-2 text-sm text-gray-500">Your transcript will appear here after recording.</p>
+              </div>
+
+              <div id="aiFeedback" class="mt-4 grid sm:grid-cols-3 gap-3">
+                <div class="rounded-2xl border border-gray-200 p-4">
+                  <p class="text-xs uppercase tracking-wider text-gray-500 font-black">Clarity</p>
+                  <p class="text-2xl font-black mt-1">—</p>
+                  <p class="text-xs text-gray-500 mt-1">Speech recognition estimate</p>
+                </div>
+                <div class="rounded-2xl border border-gray-200 p-4">
+                  <p class="text-xs uppercase tracking-wider text-gray-500 font-black">Flow</p>
+                  <p class="text-2xl font-black mt-1">—</p>
+                  <p class="text-xs text-gray-500 mt-1">Pace and completion</p>
+                </div>
+                <div class="rounded-2xl border border-gray-200 p-4">
+                  <p class="text-xs uppercase tracking-wider text-gray-500 font-black">Useful English</p>
+                  <p class="text-2xl font-black mt-1">—</p>
+                  <p class="text-xs text-gray-500 mt-1">Key request phrases</p>
+                </div>
+              </div>
+
+              <div id="feedbackText" class="mt-4 rounded-2xl border border-gray-200 p-4 text-sm text-gray-600">
+                Record the full dialogue to get feedback.
+              </div>
+
+              <p class="mt-3 text-xs text-gray-500">This is automated practice feedback, not a professional pronunciation test. Speech-recognition accuracy can change with the browser, microphone, accent, and background noise.</p>
+            </div>
+          </div>
+        </article>
+
+        <div class="mt-6 flex justify-end">
+          <button data-go="module4" class="go-btn focus-ring bg-nissan-red text-white rounded-xl px-5 py-3 font-black hover:brightness-95">Go to Final Quiz →</button>
+        </div>
+      </section>
+
+      <!-- MODULE 4 QUIZ -->
+      <section id="module4" class="module-panel">
+        <div class="mb-5">
+          <p class="text-nissan-red uppercase tracking-[.18em] text-xs font-black">Final activity</p>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1">Module 4 · Vocabulary Quiz</h2>
+          <p class="text-gray-600 mt-2">There are 10 questions: 5 multiple choice and 5 sentence puzzles.</p>
+        </div>
+
+        <div id="quizIntro" class="bg-white border border-gray-200 rounded-3xl shadow-industrial p-6 sm:p-8">
+          <div class="grid lg:grid-cols-[.9fr_1.1fr] gap-7 items-start">
+            <div>
+              <h3 class="text-2xl font-black">Ready for the quiz?</h3>
+              <p class="text-gray-600 mt-2">Sign in only for the quiz. Your final result is your score out of 10 and your percentage.</p>
+              <ul class="mt-4 space-y-2 text-sm">
+                <li>✓ Questions 1–5: choose one answer.</li>
+                <li>✓ Questions 6–10: put the words in the correct order.</li>
+                <li>✓ You can download your result at the end.</li>
+              </ul>
+            </div>
+
+            <form id="quizSignInForm" class="rounded-2xl bg-gray-50 border border-gray-200 p-5">
+              <p class="text-xs uppercase tracking-widest text-nissan-red font-black">Quiz sign-in</p>
+              <div class="mt-4">
+                <label for="quizFullName" class="block text-sm font-black mb-2">Complete name</label>
+                <input id="quizFullName" autocomplete="name" class="focus-ring w-full rounded-xl border-2 border-gray-300 px-4 py-3 outline-none focus:border-nissan-red" placeholder="Example: Ana Torres" required />
+                <p id="quizNameError" class="hidden mt-2 text-sm font-bold text-red-700">Please write your first name and last name.</p>
+              </div>
+
+              <fieldset class="mt-4">
+                <legend class="text-sm font-black mb-2">Choose your group</legend>
+                <div class="grid grid-cols-2 gap-3">
+                  <label class="cursor-pointer">
+                    <input class="peer sr-only" type="radio" name="quizGroup" value="C" required />
+                    <span class="block text-center rounded-xl border-2 border-gray-300 px-4 py-3 font-black peer-checked:border-nissan-red peer-checked:bg-red-50 peer-checked:text-nissan-red">Group C</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input class="peer sr-only" type="radio" name="quizGroup" value="D" required />
+                    <span class="block text-center rounded-xl border-2 border-gray-300 px-4 py-3 font-black peer-checked:border-nissan-red peer-checked:bg-red-50 peer-checked:text-nissan-red">Group D</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <button class="focus-ring mt-5 w-full rounded-xl bg-nissan-red text-white px-5 py-3.5 font-black hover:brightness-95">Start Quiz →</button>
+            </form>
+          </div>
+        </div>
+
+        <div id="quizArea" class="hidden">
+          <div class="bg-nissan-dark text-white rounded-2xl p-4 sm:p-5">
+            <div class="flex justify-between items-center gap-3 text-sm font-bold">
+              <span>Question <span id="quizNumber">1</span> of 10</span>
+              <span>Score: <span id="quizScore">0</span></span>
+            </div>
+            <div class="mt-3 h-2 bg-white/20 rounded-full overflow-hidden"><div id="quizProgress" class="h-full bg-nissan-red transition-all duration-300" style="width:10%"></div></div>
+          </div>
+          <div id="quizBox" class="mt-5"></div>
+        </div>
+
+        <div id="resultsArea" class="hidden">
+          <div id="resultsCard" class="bg-white border-[5px] border-double border-gray-300 rounded-3xl shadow-industrial p-6 sm:p-10 text-center relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-red-50"></div>
+            <div class="relative">
+              <div class="mx-auto w-20 h-20 rounded-full border-4 border-nissan-red grid place-items-center text-nissan-red font-black text-3xl">N</div>
+              <p class="mt-5 text-xs uppercase tracking-[.24em] text-gray-500 font-black">Factory English · Quiz Result</p>
+              <h3 class="text-3xl font-black mt-2" id="resultName"></h3>
+              <p class="text-gray-600 mt-1">Group <span id="resultGroup"></span></p>
+
+              <div class="mt-7 grid sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
+                <div class="rounded-2xl bg-gray-50 border p-4">
+                  <p class="text-xs text-gray-500 uppercase font-bold">Correct</p>
+                  <p class="text-3xl font-black mt-1"><span id="resultScore">0</span>/10</p>
+                </div>
+                <div class="rounded-2xl bg-red-50 border border-red-100 p-4">
+                  <p class="text-xs text-red-700 uppercase font-bold">Percentage</p>
+                  <p class="text-3xl font-black text-nissan-red mt-1"><span id="resultPercent">0</span>%</p>
+                </div>
+                <div class="rounded-2xl bg-gray-50 border p-4">
+                  <p class="text-xs text-gray-500 uppercase font-bold">Date</p>
+                  <p id="resultDate" class="text-lg font-black mt-2"></p>
+                </div>
+              </div>
+
+              <p id="resultMessage" class="mt-6 text-lg font-bold"></p>
+              <p class="mt-2 text-sm text-gray-500">You can take a screenshot of this result card.</p>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-3 justify-center">
+            <button id="downloadResult" class="focus-ring bg-nissan-red text-white rounded-xl px-5 py-3 font-black hover:brightness-95">Download Result (PNG)</button>
+            <button id="retryQuiz" class="focus-ring border border-gray-300 bg-white rounded-xl px-5 py-3 font-black hover:bg-gray-50">Try Quiz Again</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 pb-8 text-center text-xs text-gray-500">
+      A2 English training · Your result stays in this browser.
+    </footer>
+  </div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const announce = msg => { $('#liveStatus').textContent = msg; };
+  const shuffle = arr => [...arr].sort(() => Math.random() - .5);
+
+  const vocab = [
+    {key:'spare', term:'Spare parts', icon:'⚙️', meaning:'Extra parts used when another part is broken.', example:'We need spare parts for the machine.'},
+    {key:'gloves', term:'Gloves', icon:'🧤', meaning:'Things you wear on your hands for safety.', example:'Do you have any safety gloves?'},
+    {key:'screws', term:'Screws', icon:'🔩', meaning:'Small metal pieces used to hold parts together.', example:'Could you give me a few screws, please?'},
+    {key:'tools', term:'Tools', icon:'🛠️', meaning:'Things you use to build or fix something.', example:'The tools are next to the work station.'},
+    {key:'inventory', term:'Inventory', icon:'📦', meaning:'All the parts and materials a factory has.', example:'Please check the inventory today.'},
+    {key:'supervisor', term:'Supervisor', icon:'👷', meaning:'A person who checks and guides the work of a team.', example:'Please ask the supervisor for help.'}
+  ];
+
+  const practice = [
+    {q:'Choose the correct phrase.', opts:['a few screws','a little screws'], ans:0, exp:'Screws are things we can count. Use “a few.”'},
+    {q:'Choose the correct phrase.', opts:['a little oil','a few oil'], ans:0, exp:'We do not count oil one by one. Use “a little.”'},
+    {q:'You need gloves. Choose the best question.', opts:['Do you have any gloves?','Do you have a little gloves?'], ans:0, exp:'Use “any” with plural things in this question.'},
+    {q:'There are 40 screws, but you need only 10.', opts:['too many screws','too much screws'], ans:0, exp:'Screws are countable. Use “too many.”'},
+    {q:'There is a lot of paint in the box.', opts:['too much paint','too many paint'], ans:0, exp:'Paint is uncountable. Use “too much.”'},
+    {q:'You need three tools. Choose the correct phrase.', opts:['a few tools','a little tools'], ans:0, exp:'Tools are countable. Use “a few.”'},
+    {q:'You need a small amount of water.', opts:['a little water','a few water'], ans:0, exp:'Water is uncountable. Use “a little.”'},
+    {q:'You want to know if there are spare parts.', opts:['Do you have any spare parts?','Do you have much spare parts?'], ans:0, exp:'Use “any” when you ask about plural countable things.'},
+    {q:'There are 20 gloves, but you need only 4 pairs.', opts:['too many gloves','too much gloves'], ans:0, exp:'Gloves are countable. Use “too many.”'},
+    {q:'You want oil from a coworker. Choose the polite request.', opts:['Could I have a little oil, please?','Give me a few oil.'], ans:0, exp:'“Oil” is uncountable. “A little oil” is correct and the request is polite.'}
+  ];
+
+  const mcQuiz = [
+    {
+      q:'What are “spare parts”?',
+      opts:['Extra parts for replacement','Clothes for work','People in the office','Boxes for lunch'],
+      ans:0
+    },
+    {
+      q:'What do you wear on your hands for safety?',
+      opts:['Gloves','Screws','Tools','Inventory'],
+      ans:0
+    },
+    {
+      q:'What are small metal pieces that hold parts together?',
+      opts:['Screws','Gloves','Supervisors','Inventory'],
+      ans:0
+    },
+    {
+      q:'What word means all the parts and materials a factory has?',
+      opts:['Inventory','Supervisor','Gloves','Tools'],
+      ans:0
+    },
+    {
+      q:'Who checks and guides the work of a team?',
+      opts:['Supervisor','Screw','Tool','Spare part'],
+      ans:0
+    }
+  ];
+
+  const sentenceQuiz = [
+    {target:'Could you please give me a few screws?', words:['Could','you','please','give','me','a','few','screws?']},
+    {target:'Do you have any safety gloves?', words:['Do','you','have','any','safety','gloves?']},
+    {target:'Please check the inventory today.', words:['Please','check','the','inventory','today.']},
+    {target:'The tools are next to the station.', words:['The','tools','are','next','to','the','station.']},
+    {target:'Please ask the supervisor for help.', words:['Please','ask','the','supervisor','for','help.']}
+  ];
+
+
+  const dialogueLines = [
+    {id:1, speaker:'A', text:'Excuse me. Do you have any screws?'},
+    {id:2, speaker:'B', text:'Yes, I do. How many do you need?'},
+    {id:3, speaker:'A', text:'Could you please give me a few screws?'},
+    {id:4, speaker:'B', text:'Sure. Here are five screws.'},
+    {id:5, speaker:'A', text:'Thank you. Do you have any safety gloves too?'},
+    {id:6, speaker:'B', text:'Yes. Here is a pair.'},
+    {id:7, speaker:'A', text:'Great. Thank you for your help.'},
+    {id:8, speaker:'B', text:"You're welcome."}
+  ];
+
+  const expectedConversation = dialogueLines.map(x => x.text).join(' ');
+  const keyConversationPhrases = [
+    'do you have any screws',
+    'could you please give me a few screws',
+    'do you have any safety gloves',
+    'thank you',
+    'youre welcome'
+  ];
+
+  const state = {
+    name:'',
+    group:'',
+    matchScore:0,
+    matchDone:new Set(),
+    selectedTerm:null,
+    selectedDef:null,
+    practiceIndex:0,
+    dialogueOrder:[],
+    dialogueComplete:false,
+    conversationRecorded:false,
+    transcript:'',
+    recordingSeconds:0,
+    quizStarted:false,
+    quizIndex:0,
+    quizScore:0,
+    quizAnswers:[],
+    builtWords:[]
+  };
+
+  function cleanName(name){
+    return name.trim().replace(/\s+/g,' ');
+  }
+
+  function validFullName(name){
+    const parts = cleanName(name).split(' ').filter(Boolean);
+    return parts.length >= 2 && parts.every(p => p.length >= 2);
+  }
+
+  function startQuizForStudent(){
+    state.name = cleanName($('#quizFullName').value);
+    state.group = document.querySelector('input[name="quizGroup"]:checked')?.value || '';
+
+    if(!validFullName(state.name)){
+      $('#quizNameError').classList.remove('hidden');
+      $('#quizFullName').focus();
+      return;
+    }
+    $('#quizNameError').classList.add('hidden');
+    if(!state.group) return;
+
+    state.quizStarted=true;
+    state.quizIndex=0;
+    state.quizScore=0;
+    state.quizAnswers=[];
+    $('#quizIntro').classList.add('hidden');
+    $('#resultsArea').classList.add('hidden');
+    $('#quizArea').classList.remove('hidden');
+    renderQuiz();
+    updateProgress();
+  }
+
+  $('#quizSignInForm').addEventListener('submit', e => {
+    e.preventDefault();
+    startQuizForStudent();
+  });
+
+  function buildFlashcards(){
+    $('#flashcards').innerHTML = vocab.map((x,i)=>`
+      <button class="card-flip text-left focus-ring" aria-label="${x.term}. Tap to flip." data-card="${i}">
+        <div class="card-inner">
+          <div class="card-face bg-white border border-gray-200 shadow-sm p-5 flex flex-col justify-between">
+            <div class="flex justify-between items-start">
+              <span class="text-4xl">${x.icon}</span>
+              <span class="text-[10px] uppercase tracking-widest text-gray-400 font-black">Tap</span>
+            </div>
+            <div><p class="text-2xl font-black">${x.term}</p><p class="text-sm text-gray-500 mt-1">Factory word</p></div>
+          </div>
+          <div class="card-face card-back bg-nissan-dark text-white shadow-lift p-5 flex flex-col justify-between">
+            <p class="text-sm leading-relaxed text-gray-200">${x.meaning}</p>
+            <div><p class="text-xs uppercase tracking-wider text-red-300 font-black">Example</p><p class="mt-1 font-bold">${x.example}</p></div>
+          </div>
+        </div>
+      </button>`).join('');
+    $$('.card-flip').forEach(card=>card.addEventListener('click',()=>card.classList.toggle('flipped')));
+  }
+
+  function buildMatch(){
+    state.matchScore=0;
+    state.matchDone=new Set();
+    state.selectedTerm=null;
+    state.selectedDef=null;
+    $('#matchScore').textContent='0';
+    $('#matchFeedback').textContent='Choose one word and one meaning.';
+
+    $('#matchTerms').innerHTML=vocab.map(x=>`
+      <button data-term="${x.key}" class="match-term focus-ring w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-left font-bold hover:bg-white flex items-center gap-3">
+        <span class="text-xl">${x.icon}</span><span>${x.term}</span>
+      </button>`).join('');
+
+    $('#matchDefs').innerHTML=shuffle(vocab).map(x=>`
+      <button data-def="${x.key}" class="match-def focus-ring w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-left text-sm hover:bg-white">
+        ${x.meaning}
+      </button>`).join('');
+
+    $$('.match-term').forEach(b=>b.addEventListener('click',()=>{
+      if(state.matchDone.has(b.dataset.term)) return;
+      $$('.match-term').forEach(x=>x.classList.remove('match-selected'));
+      state.selectedTerm=b.dataset.term;
+      b.classList.add('match-selected');
+      checkMatch();
+    }));
+
+    $$('.match-def').forEach(b=>b.addEventListener('click',()=>{
+      if(state.matchDone.has(b.dataset.def)) return;
+      $$('.match-def').forEach(x=>x.classList.remove('match-selected'));
+      state.selectedDef=b.dataset.def;
+      b.classList.add('match-selected');
+      checkMatch();
+    }));
+    updateProgress();
+  }
+
+  function checkMatch(){
+    if(!state.selectedTerm || !state.selectedDef) return;
+    const t=state.selectedTerm, d=state.selectedDef;
+    if(t===d){
+      state.matchDone.add(t);
+      state.matchScore=state.matchDone.size;
+      const a=document.querySelector(`[data-term="${t}"]`);
+      const b=document.querySelector(`[data-def="${d}"]`);
+      a.classList.add('match-done','pop');
+      b.classList.add('match-done','pop');
+      a.classList.remove('match-selected');
+      b.classList.remove('match-selected');
+      $('#matchScore').textContent=state.matchScore;
+      $('#matchFeedback').innerHTML='<span class="text-green-700">✓ Correct!</span>';
+      if(state.matchScore===6){
+        $('#matchFeedback').innerHTML='<span class="text-green-700">✓ Great! You matched all 6 words.</span>';
+        celebrate(25);
+      }
+    }else{
+      $('#matchFeedback').innerHTML='<span class="text-red-700">Try again.</span>';
+      const a=document.querySelector(`[data-term="${t}"]`);
+      const b=document.querySelector(`[data-def="${d}"]`);
+      a.classList.add('shake'); b.classList.add('shake');
+      setTimeout(()=>{a.classList.remove('shake','match-selected');b.classList.remove('shake','match-selected')},320);
+    }
+    state.selectedTerm=null;
+    state.selectedDef=null;
+    updateProgress();
+  }
+
+  $('#resetMatch').addEventListener('click',buildMatch);
+
+  function renderPractice(){
+    if(state.practiceIndex>=practice.length){
+      $('#practiceBox').innerHTML=`
+        <div class="rounded-2xl bg-green-50 border border-green-200 p-5 text-center">
+          <p class="text-3xl">✓</p>
+          <p class="font-black text-lg mt-2">Practice complete</p>
+          <p class="text-sm text-gray-600 mt-1">Now go to Conversation Practice.</p>
+        </div>`;
+      updateProgress();
+      return;
+    }
+    const item=practice[state.practiceIndex];
+    $('#practicePosition').textContent=state.practiceIndex+1;
+    $('#practiceBox').innerHTML=`
+      <p class="font-black text-lg">${item.q}</p>
+      <div class="mt-3 grid sm:grid-cols-2 gap-3">
+        ${item.opts.map((o,i)=>`<button class="practice-option focus-ring rounded-xl border-2 border-gray-200 px-4 py-3 text-left font-bold hover:border-gray-400" data-p="${i}">${o}</button>`).join('')}
+      </div>
+      <div id="practiceFeedback" class="mt-4"></div>`;
+    $$('.practice-option').forEach(b=>b.addEventListener('click',()=>{
+      const choice=+b.dataset.p;
+      $$('.practice-option').forEach(x=>x.disabled=true);
+      $$('.practice-option')[item.ans].classList.add('correct');
+      if(choice!==item.ans) b.classList.add('incorrect');
+      $('#practiceFeedback').innerHTML=`
+        <div class="rounded-xl border ${choice===item.ans?'bg-green-50 border-green-200 text-green-800':'bg-red-50 border-red-200 text-red-800'} p-4 text-sm">
+          <strong>${choice===item.ans?'Good!':'Look again.'}</strong> ${item.exp}
+          <button id="nextPractice" class="focus-ring mt-3 sm:ml-3 rounded-lg bg-nissan-dark text-white px-3 py-2 font-bold">${state.practiceIndex===9?'Finish practice':'Next'}</button>
+        </div>`;
+      $('#nextPractice').addEventListener('click',()=>{
+        state.practiceIndex++;
+        renderPractice();
+      });
+    }));
+  }
+
+
+  function buildDialogueOrder(){
+    state.dialogueOrder=[];
+    state.dialogueComplete=false;
+    $('#step2Practice').classList.add('hidden');
+    $('#dialogueFeedback').textContent='';
+    const shuffled = shuffle(dialogueLines);
+    $('#dialogueBank').innerHTML = shuffled.map((x,pos)=>`
+      <button class="dialogue-line focus-ring w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-left text-sm font-bold hover:bg-white"
+              data-dialogue-pos="${pos}" data-dialogue-id="${x.id}">
+        <span class="inline-flex w-7 h-7 rounded-lg bg-nissan-dark text-white items-center justify-center mr-2">${x.speaker}</span>${x.text}
+      </button>`).join('');
+    drawDialogueAnswer();
+    bindDialogueBank();
+    updateProgress();
+  }
+
+  function bindDialogueBank(){
+    $$('.dialogue-line').forEach(btn => btn.addEventListener('click',()=>{
+      const id=+btn.dataset.dialogueId;
+      if(state.dialogueOrder.includes(id)) return;
+      state.dialogueOrder.push(id);
+      btn.classList.add('used');
+      drawDialogueAnswer();
+    }));
+  }
+
+  function drawDialogueAnswer(){
+    const box=$('#dialogueAnswer');
+    if(state.dialogueOrder.length===0){
+      box.innerHTML='<p id="dialogueEmpty" class="text-sm text-gray-400">Your conversation will be here.</p>';
+      return;
+    }
+    box.innerHTML=state.dialogueOrder.map((id,index)=>{
+      const line=dialogueLines.find(x=>x.id===id);
+      return `<button class="dialogue-answer-line focus-ring w-full rounded-xl bg-white border border-gray-200 px-3 py-2 text-left text-sm" data-order-index="${index}">
+        <strong class="text-nissan-red">${line.speaker}:</strong> ${line.text}
+      </button>`;
+    }).join('');
+    $$('.dialogue-answer-line').forEach(btn=>btn.addEventListener('click',()=>{
+      const index=+btn.dataset.orderIndex;
+      const removed=state.dialogueOrder.splice(index,1)[0];
+      document.querySelector(`[data-dialogue-id="${removed}"]`)?.classList.remove('used');
+      drawDialogueAnswer();
+    }));
+  }
+
+  $('#clearDialogue').addEventListener('click',()=>{
+    state.dialogueOrder=[];
+    state.dialogueComplete=false;
+    $('#step2Practice').classList.add('hidden');
+    $$('.dialogue-line').forEach(x=>x.classList.remove('used'));
+    $('#dialogueFeedback').textContent='';
+    drawDialogueAnswer();
+    updateProgress();
+  });
+
+  $('#resetDialogue').addEventListener('click', buildDialogueOrder);
+
+  $('#checkDialogue').addEventListener('click',()=>{
+    if(state.dialogueOrder.length!==dialogueLines.length){
+      $('#dialogueFeedback').innerHTML='<div class="rounded-xl bg-amber-50 border border-amber-200 text-amber-900 p-4 text-sm font-bold">Use all 8 lines first.</div>';
+      return;
+    }
+    const ok=state.dialogueOrder.every((id,index)=>id===dialogueLines[index].id);
+    state.dialogueComplete=ok;
+    if(ok){
+      $('#step2Practice').classList.remove('hidden');
+      $('#dialogueFeedback').innerHTML='<div class="rounded-xl bg-green-50 border border-green-200 text-green-800 p-4 text-sm font-bold">✓ Correct! Step 2 is now open. Practice the conversation with a partner.</div>';
+      celebrate(20);
+      setTimeout(()=>$('#step2Practice').scrollIntoView({behavior:'smooth',block:'center'}),250);
+    }else{
+      $('#step2Practice').classList.add('hidden');
+      $('#dialogueFeedback').innerHTML='<div class="rounded-xl bg-red-50 border border-red-200 text-red-800 p-4 text-sm font-bold">Not in the correct order yet. Tap a line in your answer to remove it, then try again.</div>';
+    }
+    updateProgress();
+  });
+
+  let mediaRecorder=null;
+  let mediaStream=null;
+  let audioChunks=[];
+  let audioURL=null;
+  let recognition=null;
+  let recognitionActive=false;
+  let recordingStartedAt=0;
+  let meterTimer=null;
+  let audioContext=null;
+  let analyser=null;
+  let meterData=null;
+
+  function normalizeSpeech(text){
+    return (text||'').toLowerCase()
+      .replace(/[’']/g,'')
+      .replace(/[^a-z0-9\s]/g,' ')
+      .replace(/\s+/g,' ')
+      .trim();
+  }
+
+  function tokenCoverage(expected,heard){
+    const exp=normalizeSpeech(expected).split(' ').filter(Boolean);
+    const heardTokens=normalizeSpeech(heard).split(' ').filter(Boolean);
+    if(!heardTokens.length) return 0;
+    const counts={};
+    heardTokens.forEach(w=>counts[w]=(counts[w]||0)+1);
+    let hit=0;
+    exp.forEach(w=>{
+      if(counts[w]>0){hit++;counts[w]--;}
+    });
+    return Math.round(hit/exp.length*100);
+  }
+
+  function phraseScore(transcript){
+    const t=normalizeSpeech(transcript);
+    const found=keyConversationPhrases.filter(p=>t.includes(normalizeSpeech(p))).length;
+    return Math.round(found/keyConversationPhrases.length*100);
+  }
+
+  function flowScore(transcript,seconds){
+    const words=normalizeSpeech(transcript).split(' ').filter(Boolean).length;
+    if(!words || !seconds) return {score:0,wpm:0,label:'No speech detected'};
+    const wpm=Math.round(words/(seconds/60));
+    let pace=100;
+    if(wpm<45) pace=Math.max(35,Math.round(wpm/45*70));
+    else if(wpm<60) pace=80;
+    else if(wpm<=125) pace=100;
+    else if(wpm<=150) pace=80;
+    else pace=60;
+    const completion=Math.min(100,Math.round(words/55*100));
+    const score=Math.round(pace*.55+completion*.45);
+    let label='Good pace';
+    if(wpm<60) label='Try shorter pauses';
+    if(wpm>125) label='Try speaking more slowly';
+    return {score,wpm,label};
+  }
+
+  function feedbackLevel(score){
+    if(score>=85) return 'Excellent';
+    if(score>=70) return 'Good';
+    if(score>=50) return 'Keep practicing';
+    return 'Try again';
+  }
+
+  function renderSpeechFeedback(){
+    const transcript=state.transcript.trim();
+    const clarity=tokenCoverage(expectedConversation,transcript);
+    const language=phraseScore(transcript);
+    const flow=flowScore(transcript,state.recordingSeconds);
+
+    $('#speechTranscript').textContent=transcript || 'No clear transcript was detected.';
+    $('#feedbackBadge').textContent='Feedback ready';
+    $('#feedbackBadge').className='rounded-full bg-green-50 border border-green-200 px-3 py-1 text-xs font-black text-green-800';
+
+    $('#aiFeedback').innerHTML=`
+      <div class="rounded-2xl border border-gray-200 p-4">
+        <p class="text-xs uppercase tracking-wider text-gray-500 font-black">Clarity</p>
+        <p class="text-2xl font-black mt-1">${clarity}%</p>
+        <p class="text-xs text-gray-500 mt-1">${feedbackLevel(clarity)}</p>
+      </div>
+      <div class="rounded-2xl border border-gray-200 p-4">
+        <p class="text-xs uppercase tracking-wider text-gray-500 font-black">Flow</p>
+        <p class="text-2xl font-black mt-1">${flow.score}%</p>
+        <p class="text-xs text-gray-500 mt-1">${flow.wpm} words/min</p>
+      </div>
+      <div class="rounded-2xl border border-gray-200 p-4">
+        <p class="text-xs uppercase tracking-wider text-gray-500 font-black">Useful English</p>
+        <p class="text-2xl font-black mt-1">${language}%</p>
+        <p class="text-xs text-gray-500 mt-1">${feedbackLevel(language)}</p>
+      </div>`;
+
+    const comments=[];
+    if(clarity>=80) comments.push('The speech recognizer understood most of the conversation.');
+    else if(clarity>=55) comments.push('Speak a little more clearly. Practice important words like “screws,” “gloves,” and “please.”');
+    else comments.push('Try again in a quiet place. Speak slowly and make each word clear.');
+
+    comments.push(flow.label+'.');
+    if(language>=80) comments.push('You used the important polite request phrases well.');
+    else comments.push('Practice these phrases again: “Do you have any…?” and “Could you please give me…?”');
+
+    $('#feedbackText').innerHTML='<strong>Feedback:</strong> '+comments.join(' ');
+    state.conversationRecorded=true;
+    updateProgress();
+  }
+
+  function setupRecognition(){
+    const SR=window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SR) return null;
+    const r=new SR();
+    r.lang='en-US';
+    r.continuous=true;
+    r.interimResults=true;
+    let finalText='';
+    r.onresult=e=>{
+      let interim='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const text=e.results[i][0].transcript;
+        if(e.results[i].isFinal) finalText+=text+' ';
+        else interim+=text;
+      }
+      state.transcript=(finalText+' '+interim).trim();
+      $('#speechTranscript').textContent=state.transcript || 'Listening...';
+    };
+    r.onerror=e=>{
+      if(e.error!=='no-speech' && e.error!=='aborted'){
+        $('#recordSupportNote').innerHTML='Recording works, but speech feedback had a problem: <strong>'+e.error+'</strong>. You can still play or download your recording.';
+      }
+    };
+    r.onend=()=>{
+      recognitionActive=false;
+      if(mediaRecorder && mediaRecorder.state==='recording'){
+        try{r.start();recognitionActive=true;}catch(e){}
+      }
+    };
+    return r;
+  }
+
+  function startVoiceMeter(stream){
+    try{
+      audioContext=new (window.AudioContext||window.webkitAudioContext)();
+      analyser=audioContext.createAnalyser();
+      const source=audioContext.createMediaStreamSource(stream);
+      source.connect(analyser);
+      analyser.fftSize=256;
+      meterData=new Uint8Array(analyser.frequencyBinCount);
+      meterTimer=setInterval(()=>{
+        analyser.getByteFrequencyData(meterData);
+        const avg=meterData.reduce((a,b)=>a+b,0)/meterData.length;
+        $('#voiceMeter').style.width=Math.min(100,Math.round(avg/90*100))+'%';
+      },120);
+    }catch(e){}
+  }
+
+  function stopVoiceMeter(){
+    if(meterTimer){clearInterval(meterTimer);meterTimer=null;}
+    $('#voiceMeter').style.width='0%';
+    if(audioContext){audioContext.close().catch(()=>{});audioContext=null;}
+  }
+
+  $('#startRecording').addEventListener('click',async()=>{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+      $('#recordSupportNote').innerHTML='<strong>This browser cannot record audio here.</strong> Please use a current version of Chrome or Edge.';
+      return;
+    }
+    try{
+      mediaStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      audioChunks=[];
+      state.transcript='';
+      state.recordingSeconds=0;
+      $('#speechTranscript').textContent='Listening...';
+
+      mediaRecorder=new MediaRecorder(mediaStream);
+      mediaRecorder.ondataavailable=e=>{if(e.data.size) audioChunks.push(e.data);};
+      mediaRecorder.onstop=()=>{
+        const mime=mediaRecorder.mimeType || 'audio/webm';
+        const blob=new Blob(audioChunks,{type:mime});
+        if(audioURL) URL.revokeObjectURL(audioURL);
+        audioURL=URL.createObjectURL(blob);
+        $('#audioPlayback').src=audioURL;
+        $('#audioPlayback').classList.remove('hidden');
+        $('#downloadAudio').href=audioURL;
+        $('#downloadAudio').classList.remove('hidden');
+        state.recordingSeconds=Math.max(1,(Date.now()-recordingStartedAt)/1000);
+        renderSpeechFeedback();
+        mediaStream?.getTracks().forEach(t=>t.stop());
+        stopVoiceMeter();
+      };
+      mediaRecorder.start(250);
+      recordingStartedAt=Date.now();
+
+      recognition=setupRecognition();
+      if(recognition){
+        try{recognition.start();recognitionActive=true;}catch(e){}
+      }else{
+        $('#recordSupportNote').innerHTML='<strong>Audio recording is ready.</strong> This browser does not offer speech recognition, so pronunciation/flow scoring is unavailable. Chrome or Edge gives the best experience.';
+      }
+
+      startVoiceMeter(mediaStream);
+      $('#startRecording').disabled=true;
+      $('#stopRecording').disabled=false;
+      $('#recordingStatus').innerHTML='<span class="recording-dot mr-2"></span> Recording now. Speak the full conversation.';
+      $('#feedbackBadge').textContent='Listening';
+      $('#feedbackBadge').className='rounded-full bg-red-50 border border-red-200 px-3 py-1 text-xs font-black text-red-800';
+    }catch(e){
+      $('#recordSupportNote').innerHTML='<strong>Microphone access was not available.</strong> Allow microphone permission, then try again.';
+    }
+  });
+
+  $('#stopRecording').addEventListener('click',()=>{
+    if(mediaRecorder && mediaRecorder.state==='recording') mediaRecorder.stop();
+    if(recognition && recognitionActive){
+      try{recognition.stop();}catch(e){}
+      recognitionActive=false;
+    }
+    $('#startRecording').disabled=false;
+    $('#stopRecording').disabled=true;
+    $('#recordingStatus').textContent='Recording finished. Listen to your audio and read your feedback.';
+  });
+
+
+  function showTab(id){
+    $$('.module-panel').forEach(x=>x.classList.toggle('active',x.id===id));
+    $$('.tab-btn').forEach(b=>{
+      const active=b.dataset.tab===id;
+      b.classList.toggle('tab-active',active);
+      if(active){b.classList.remove('bg-white','border-gray-300')}
+      else{b.classList.add('bg-white','border-gray-300')}
+    });
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  $$('.tab-btn').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+  $$('.go-btn').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go)));
+
+  function updateProgress(){
+    let p=0;
+    if(state.matchScore===6) p+=20;
+    if(state.practiceIndex>=10) p+=25;
+    if(state.dialogueComplete) p+=15;
+    if(state.conversationRecorded) p+=15;
+    if(state.quizStarted) p+=Math.min(25,Math.round((state.quizIndex/10)*25));
+    if($('#resultsArea') && !$('#resultsArea').classList.contains('hidden')) p=100;
+    $('#globalProgress').style.width=p+'%';
+    $('#progressPct').textContent=p+'%';
+  }
+
+  function renderQuiz(){
+    if(state.quizIndex>=10){
+      showResults();
+      return;
+    }
+    $('#quizNumber').textContent=state.quizIndex+1;
+    $('#quizScore').textContent=state.quizScore;
+    $('#quizProgress').style.width=((state.quizIndex+1)*10)+'%';
+    state.builtWords=[];
+
+    if(state.quizIndex<5) renderMC(state.quizIndex);
+    else renderUnscramble(state.quizIndex-5);
+    updateProgress();
+  }
+
+  function renderMC(i){
+    const item=mcQuiz[i];
+    let options=item.opts.map((label,index)=>({label,index}));
+    options=shuffle(options);
+
+    $('#quizBox').innerHTML=`
+      <article class="bg-white border border-gray-200 rounded-3xl shadow-industrial p-6 sm:p-8">
+        <p class="text-xs uppercase tracking-widest text-nissan-red font-black">Multiple choice</p>
+        <h3 class="text-xl sm:text-2xl font-black mt-2">${item.q}</h3>
+        <div class="mt-5 grid gap-3">
+          ${options.map(o=>`<button class="quiz-option focus-ring rounded-xl border-2 border-gray-200 px-5 py-4 text-left font-bold hover:border-gray-400" data-original="${o.index}">${o.label}</button>`).join('')}
+        </div>
+        <div id="quizFeedback" class="mt-4"></div>
+      </article>`;
+
+    $$('.quiz-option').forEach(b=>b.addEventListener('click',()=>{
+      const original=+b.dataset.original;
+      const ok=original===item.ans;
+      if(ok) state.quizScore++;
+      state.quizAnswers.push({type:'choice',correct:ok});
+      $$('.quiz-option').forEach(x=>x.disabled=true);
+      b.classList.add(ok?'correct':'incorrect');
+      const rightBtn=$$('.quiz-option').find(x=>+x.dataset.original===item.ans);
+      if(rightBtn) rightBtn.classList.add('correct');
+      $('#quizFeedback').innerHTML=`
+        <div class="rounded-xl ${ok?'bg-green-50 border-green-200 text-green-800':'bg-red-50 border-red-200 text-red-800'} border p-4 text-sm">
+          <strong>${ok?'✓ Correct!':'✕ Not correct.'}</strong>
+          <button id="nextQuiz" class="focus-ring ml-2 rounded-lg bg-nissan-dark text-white px-3 py-2 font-bold">Next</button>
+        </div>`;
+      $('#nextQuiz').addEventListener('click',()=>{state.quizIndex++;renderQuiz();});
+      announce(ok?'Correct':'Not correct');
+    }));
+  }
+
+  function normalizeSentence(s){
+    return s.toLowerCase().replace(/[?.!,]/g,'').replace(/\s+/g,' ').trim();
+  }
+
+  function renderUnscramble(i){
+    const item=sentenceQuiz[i];
+    const words=shuffle(item.words.map((w,index)=>({w,index})));
+    $('#quizBox').innerHTML=`
+      <article class="bg-white border border-gray-200 rounded-3xl shadow-industrial p-6 sm:p-8">
+        <p class="text-xs uppercase tracking-widest text-nissan-red font-black">Put the words in order</p>
+        <h3 class="text-xl sm:text-2xl font-black mt-2">Make one correct factory sentence.</h3>
+        <p class="text-sm text-gray-600 mt-2">Tap the words in the correct order.</p>
+
+        <div id="builtSentence" class="mt-5 min-h-[72px] rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 p-3 flex flex-wrap gap-2 items-center">
+          <span id="emptyAnswer" class="text-sm text-gray-400">Your sentence will be here.</span>
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-2" id="wordBank">
+          ${words.map((o,pos)=>`<button class="word-chip focus-ring rounded-xl bg-nissan-dark text-white px-4 py-2.5 font-bold" data-pos="${pos}" data-word="${o.w.replace(/"/g,'&quot;')}">${o.w}</button>`).join('')}
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-3">
+          <button id="clearWords" class="focus-ring rounded-xl border border-gray-300 px-4 py-2.5 font-bold">Clear</button>
+          <button id="checkSentence" class="focus-ring rounded-xl bg-nissan-red text-white px-5 py-2.5 font-black">Check sentence</button>
+        </div>
+        <div id="quizFeedback" class="mt-4"></div>
+      </article>`;
+
+    function drawBuilt(){
+      const box=$('#builtSentence');
+      if(state.builtWords.length===0){
+        box.innerHTML='<span id="emptyAnswer" class="text-sm text-gray-400">Your sentence will be here.</span>';
+        return;
+      }
+      box.innerHTML=state.builtWords.map((x,k)=>`<button class="answer-chip focus-ring rounded-lg bg-white border border-gray-300 px-3 py-2 font-bold" data-built="${k}">${x.word}</button>`).join('');
+      $$('.answer-chip').forEach(b=>b.addEventListener('click',()=>{
+        const k=+b.dataset.built;
+        const removed=state.builtWords.splice(k,1)[0];
+        document.querySelector(`[data-pos="${removed.pos}"]`)?.classList.remove('used');
+        drawBuilt();
+      }));
+    }
+
+    $$('.word-chip').forEach(b=>b.addEventListener('click',()=>{
+      const pos=+b.dataset.pos;
+      state.builtWords.push({word:b.dataset.word,pos});
+      b.classList.add('used');
+      drawBuilt();
+    }));
+
+    $('#clearWords').addEventListener('click',()=>{
+      state.builtWords=[];
+      $$('.word-chip').forEach(b=>b.classList.remove('used'));
+      drawBuilt();
+    });
+
+    $('#checkSentence').addEventListener('click',()=>{
+      if(state.builtWords.length!==item.words.length){
+        $('#quizFeedback').innerHTML='<div class="rounded-xl bg-amber-50 border border-amber-200 text-amber-900 p-4 text-sm font-bold">Use all the words first.</div>';
+        return;
+      }
+      const answer=state.builtWords.map(x=>x.word).join(' ');
+      const ok=normalizeSentence(answer)===normalizeSentence(item.target);
+      if(ok) state.quizScore++;
+      state.quizAnswers.push({type:'sentence',correct:ok});
+      $$('.word-chip').forEach(x=>x.disabled=true);
+      $$('.answer-chip').forEach(x=>x.disabled=true);
+      $('#clearWords').disabled=true;
+      $('#checkSentence').disabled=true;
+      $('#quizFeedback').innerHTML=`
+        <div class="rounded-xl ${ok?'bg-green-50 border-green-200 text-green-800':'bg-red-50 border-red-200 text-red-800'} border p-4 text-sm">
+          <strong>${ok?'✓ Correct!':'✕ Not correct.'}</strong>
+          ${ok?'Good sentence.':'Correct sentence: <span class="font-black">'+item.target+'</span>'}
+          <button id="nextQuiz" class="focus-ring ml-2 rounded-lg bg-nissan-dark text-white px-3 py-2 font-bold">${state.quizIndex===9?'See result':'Next'}</button>
+        </div>`;
+      $('#nextQuiz').addEventListener('click',()=>{state.quizIndex++;renderQuiz();});
+      announce(ok?'Correct sentence':'Sentence is not correct');
+    });
+  }
+
+  function showResults(){
+    $('#quizArea').classList.add('hidden');
+    $('#resultsArea').classList.remove('hidden');
+    const percent=state.quizScore*10;
+    const date=new Date().toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+    $('#resultName').textContent=state.name;
+    $('#resultGroup').textContent=state.group;
+    $('#resultScore').textContent=state.quizScore;
+    $('#resultPercent').textContent=percent;
+    $('#resultDate').textContent=date;
+
+    let message='Keep practicing the words and sentences.';
+    if(percent>=90) message='Excellent work!';
+    else if(percent>=70) message='Good work!';
+    else if(percent>=50) message='Good try. Practice once more.';
+    $('#resultMessage').textContent=message;
+
+    updateProgress();
+    if(percent>=70) celebrate(55);
+  }
+
+  $('#retryQuiz').addEventListener('click',()=>{
+    state.quizStarted=false;
+    state.quizIndex=0;
+    state.quizScore=0;
+    state.quizAnswers=[];
+    state.name='';
+    state.group='';
+    $('#resultsArea').classList.add('hidden');
+    $('#quizArea').classList.add('hidden');
+    $('#quizIntro').classList.remove('hidden');
+    $('#quizSignInForm').reset();
+    $('#quizNameError').classList.add('hidden');
+    updateProgress();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  function wrapText(ctx,text,x,y,maxWidth,lineHeight){
+    const words=text.split(' ');
+    let line='', lines=[];
+    words.forEach(word=>{
+      const test=line+word+' ';
+      if(ctx.measureText(test).width>maxWidth && line){
+        lines.push(line.trim()); line=word+' ';
+      } else line=test;
+    });
+    if(line) lines.push(line.trim());
+    lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight));
+    return y+lines.length*lineHeight;
+  }
+
+  $('#downloadResult').addEventListener('click',()=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=1400; canvas.height=900;
+    const ctx=canvas.getContext('2d');
+
+    ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle='#C3002F'; ctx.lineWidth=18; ctx.strokeRect(28,28,1344,844);
+
+    ctx.fillStyle='#C3002F';
+    ctx.beginPath(); ctx.arc(700,145,58,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#FFFFFF'; ctx.font='bold 54px Arial'; ctx.textAlign='center'; ctx.fillText('N',700,165);
+
+    ctx.fillStyle='#59636E'; ctx.font='bold 24px Arial'; ctx.fillText('FACTORY ENGLISH · QUIZ RESULT',700,260);
+    ctx.fillStyle='#1F1F1F'; ctx.font='bold 52px Arial';
+    wrapText(ctx,state.name,700,335,1100,62);
+    ctx.font='30px Arial'; ctx.fillStyle='#59636E'; ctx.fillText('Group '+state.group,700,405);
+
+    ctx.fillStyle='#F3F4F6'; ctx.fillRect(230,470,940,190);
+    ctx.fillStyle='#1F1F1F'; ctx.font='bold 26px Arial'; ctx.fillText('CORRECT ANSWERS',420,525);
+    ctx.fillText('PERCENTAGE',700,525);
+    ctx.fillText('DATE',980,525);
+
+    ctx.font='bold 54px Arial'; ctx.fillText(state.quizScore+'/10',420,600);
+    ctx.fillStyle='#C3002F'; ctx.fillText((state.quizScore*10)+'%',700,600);
+    ctx.fillStyle='#1F1F1F'; ctx.font='bold 32px Arial';
+    ctx.fillText(new Date().toLocaleDateString(),980,595);
+
+    ctx.font='bold 30px Arial';
+    ctx.fillText($('#resultMessage').textContent,700,735);
+    ctx.font='22px Arial'; ctx.fillStyle='#59636E';
+    ctx.fillText('A2 Factory English · Part 1',700,800);
+
+    const a=document.createElement('a');
+    const safeName=state.name.replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'');
+    a.download=`Factory_English_Result_${safeName}_Group_${state.group}.png`;
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+  });
+
+  function celebrate(n=40){
+    const colors=['#C3002F','#1F1F1F','#9CA3AF','#F59E0B','#16A34A'];
+    for(let i=0;i<n;i++){
+      const p=document.createElement('i');
+      p.className='confetti-piece';
+      p.style.left=Math.random()*100+'vw';
+      p.style.background=colors[Math.floor(Math.random()*colors.length)];
+      p.style.setProperty('--drift',(Math.random()*180-90)+'px');
+      p.style.animationDuration=(1.7+Math.random()*1.6)+'s';
+      p.style.animationDelay=(Math.random()*.35)+'s';
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),3500);
+    }
+  }
+
+  buildFlashcards();
+  buildMatch();
+  renderPractice();
+  buildDialogueOrder();
+})();
+</script>
+</body>
+</html>
